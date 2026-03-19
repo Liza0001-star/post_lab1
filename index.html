@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+   <title>Todo App</title>
+   <style>
+      /* --- General Body --- */
+      body {
+         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+         background: #f0f2f5;
+         max-width: 600px;
+         margin: 50px auto;
+         padding: 20px;
+         color: #333;
+      }
+
+      h1 {
+         text-align: center;
+         color: #2c3e50;
+         margin-bottom: 30px;
+      }
+
+      /* --- Input & Button --- */
+      .input-group {
+         display: flex;
+         justify-content: center;
+         margin-bottom: 20px;
+      }
+
+      input {
+         padding: 12px 15px;
+         font-size: 16px;
+         border: 2px solid #ccc;
+         border-radius: 8px 0 0 8px;
+         outline: none;
+         flex: 1;
+         transition: border 0.2s;
+      }
+
+      input:focus {
+         border-color: #007bff;
+      }
+
+      button {
+         padding: 12px 20px;
+         font-size: 16px;
+         border: none;
+         background: #007bff;
+         color: white;
+         cursor: pointer;
+         border-radius: 0 8px 8px 0;
+         transition: background 0.2s;
+      }
+
+      button:hover {
+         background: #0056b3;
+      }
+
+      /* --- Todo List --- */
+      ul {
+         list-style: none;
+         padding: 0;
+      }
+
+      li {
+         padding: 15px 20px;
+         background: white;
+         margin-bottom: 10px;
+         border-radius: 10px;
+         display: flex;
+         justify-content: space-between;
+         align-items: center;
+         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+         transition: transform 0.1s;
+      }
+
+      li:hover {
+         transform: translateY(-2px);
+      }
+
+      .delete {
+         background: #dc3545;
+         border-radius: 6px;
+         padding: 6px 12px;
+         font-size: 14px;
+         transition: background 0.2s;
+      }
+
+      .delete:hover {
+         background: #c82333;
+      }
+
+      /* --- Footer / Note --- */
+      footer {
+         text-align: center;
+         margin-top: 40px;
+         color: #777;
+         font-size: 14px;
+      }
+
+      @media (max-width: 500px) {
+         input {
+            font-size: 14px;
+         }
+
+         button {
+            font-size: 14px;
+            padding: 10px;
+         }
+
+         li {
+            padding: 12px;
+         }
+      }
+   </style>
+</head>
+
+<body>
+   <h1>Todo App</h1>
+
+   <div class="input-group">
+      <input id="todoInput" placeholder="Enter todo title" />
+      <button onclick="addTodo()">Add</button>
+   </div>
+
+   <ul id="todoList"></ul>
+
+   
+
+   <script>
+      const API = 'http://localhost:8000';
+
+      async function loadTodos() {
+         try {
+            const res = await fetch(`${API}/todos`);
+            const todos = await res.json();
+            const list = document.getElementById('todoList');
+            list.innerHTML = todos.map(t => `
+          <li>
+            ${t.title}
+            <button class="delete" onclick="deleteTodo(${t.id})">Delete</button>
+          </li>
+        `).join('');
+         } catch (e) {
+            console.error('Load error:', e);
+         }
+      }
+
+      async function addTodo() {
+         const text = document.getElementById('todoInput').value.trim();
+         if (!text) return;
+         try {
+            await fetch(`${API}/todos`, {
+               method: 'POST',
+               headers: { 'Content-Type': 'application/json' },
+               body: JSON.stringify({ title: text })
+            });
+            document.getElementById('todoInput').value = '';
+            loadTodos();
+         } catch (e) {
+            console.error('Add error:', e);
+         }
+      }
+
+      async function deleteTodo(id) {
+         try {
+            await fetch(`${API}/todos/${id}`, { method: 'DELETE' });
+            loadTodos();
+         } catch (e) {
+            console.error('Delete error:', e);
+         }
+      }
+
+      loadTodos();
+   </script>
+</body>
+
+</html>
